@@ -1,0 +1,120 @@
+/*
+ * Claude Hebrew RTL Fix — injected stylesheet
+ *
+ * Scoped exclusively to Claude's message selectors so we don't accidentally
+ * affect any other part of the page.
+ *
+ * Key design decisions:
+ *  - RTL state is driven by the `claude-hebrew-rtl` class added by content.js
+ *  - Code blocks (<pre>, <code>) are always kept LTR and left-aligned
+ *  - The toggle button is positioned in the top-right corner of each message
+ *    and revealed only on hover to avoid visual clutter
+ */
+
+/* ── RTL message wrapper ──────────────────────────────────────────────────── */
+
+/*
+ * When the content script detects Hebrew text it adds the `claude-hebrew-rtl`
+ * class and sets dir="rtl" on the message element.  The class also lets us
+ * target children precisely without relying solely on the inherited direction.
+ */
+.claude-hebrew-rtl {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Block-level elements inside an RTL message — content.js sets
+   unicode-bidi: plaintext via inline style on each element so that mixed
+   Hebrew/English paragraphs are rendered correctly by the browser's own
+   Unicode Bidi Algorithm. We reinforce the alignment here. */
+.claude-hebrew-rtl p,
+.claude-hebrew-rtl li,
+.claude-hebrew-rtl h1,
+.claude-hebrew-rtl h2,
+.claude-hebrew-rtl h3,
+.claude-hebrew-rtl h4,
+.claude-hebrew-rtl h5,
+.claude-hebrew-rtl h6,
+.claude-hebrew-rtl blockquote,
+.claude-hebrew-rtl dt,
+.claude-hebrew-rtl dd {
+  text-align: right;
+}
+
+/* ── Code blocks — always LTR ─────────────────────────────────────────────── */
+
+/*
+ * Pre-formatted code must never be flipped; source code reads left-to-right
+ * regardless of the surrounding language.  content.js also sets dir="ltr"
+ * directly on these elements but the CSS rule is here as a strong fallback.
+ */
+.claude-hebrew-rtl pre,
+.claude-hebrew-rtl code {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: embed !important;
+}
+
+/* ── RTL/LTR toggle button ────────────────────────────────────────────────── */
+
+.claude-hebrew-toggle {
+  /* Positioning — sits in the top-right corner of the message bubble */
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1000;
+
+  /* Appearance */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border: 1px solid rgba(130, 130, 130, 0.45);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #444;
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+
+  /* Hidden by default; shown on hover */
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease;
+  pointer-events: none;
+}
+
+/* Reveal the button when hovering over the parent message */
+[data-hebrew-processed]:hover > .claude-hebrew-toggle,
+[data-hebrew-processed]:focus-within > .claude-hebrew-toggle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.claude-hebrew-toggle:hover {
+  background: rgba(240, 240, 240, 0.97);
+  border-color: rgba(100, 100, 100, 0.7);
+  color: #111;
+}
+
+.claude-hebrew-toggle:active {
+  background: rgba(220, 220, 220, 0.97);
+}
+
+/* Dark-mode support */
+@media (prefers-color-scheme: dark) {
+  .claude-hebrew-toggle {
+    background: rgba(40, 40, 40, 0.85);
+    border-color: rgba(180, 180, 180, 0.3);
+    color: #ccc;
+  }
+
+  .claude-hebrew-toggle:hover {
+    background: rgba(60, 60, 60, 0.97);
+    border-color: rgba(200, 200, 200, 0.6);
+    color: #fff;
+  }
+}
