@@ -13,7 +13,7 @@
 
   // ─── Constants ──────────────────────────────────────────────────────────────
 
-  /** Unicode range that covers all Hebrew characters. */
+  /** Unicode Hebrew block (U+0590–U+05FF): Hebrew letters, vowel points, and cantillation marks. */
   const HEBREW_RE = /[\u0590-\u05FF]/;
 
   /**
@@ -176,7 +176,7 @@
     const btn = document.createElement('button');
     btn.className = 'claude-hebrew-toggle';
     btn.title = 'Toggle RTL / LTR direction';
-    btn.textContent = 'RTL⇄LTR';
+    btn.textContent = 'RTL/LTR';
     btn.setAttribute('aria-label', 'Toggle text direction');
 
     btn.addEventListener('click', (e) => {
