@@ -1,32 +1,28 @@
 /*
  * Claude Hebrew RTL Fix — injected stylesheet
  *
- * Scoped exclusively to Claude's message selectors so we don't accidentally
- * affect any other part of the page.
+ * The content script tags message wrappers with `claude-hebrew-rtl` and
+ * `dir="auto"`. We use `unicode-bidi: plaintext` and `text-align: start` to
+ * make each paragraph render in the correct direction based on its own
+ * content, so Hebrew lines align right and English lines align left even
+ * inside the same message.
  *
- * Key design decisions:
- *  - RTL state is driven by the `claude-hebrew-rtl` class added by content.js
- *  - Code blocks (<pre>, <code>) are always kept LTR and left-aligned
- *  - The toggle button is positioned in the top-right corner of each message
- *    and revealed only on hover to avoid visual clutter
+ * Code blocks (<pre>/<code>) are always forced to LTR.
  */
 
 /* ── RTL message wrapper ──────────────────────────────────────────────────── */
 
-/*
- * When the content script detects Hebrew text it adds the `claude-hebrew-rtl`
- * class and sets dir="rtl" on the message element.  The class also lets us
- * target children precisely without relying solely on the inherited direction.
- */
 .claude-hebrew-rtl {
-  direction: rtl;
-  text-align: right;
+  unicode-bidi: plaintext;
 }
 
-/* Block-level elements inside an RTL message — content.js sets
-   unicode-bidi: plaintext via inline style on each element so that mixed
-   Hebrew/English paragraphs are rendered correctly by the browser's own
-   Unicode Bidi Algorithm. We reinforce the alignment here. */
+.claude-hebrew-rtl[dir="rtl"],
+.claude-hebrew-rtl[dir="auto"] {
+  text-align: start;
+}
+
+/* Each block-level child resolves its own direction from its first strong
+   character (driven by dir="auto" set in content.js). */
 .claude-hebrew-rtl p,
 .claude-hebrew-rtl li,
 .claude-hebrew-rtl h1,
@@ -37,19 +33,21 @@
 .claude-hebrew-rtl h6,
 .claude-hebrew-rtl blockquote,
 .claude-hebrew-rtl dt,
-.claude-hebrew-rtl dd {
-  text-align: right;
+.claude-hebrew-rtl dd,
+.claude-hebrew-rtl td,
+.claude-hebrew-rtl th,
+.claude-hebrew-rtl summary,
+.claude-hebrew-rtl figcaption {
+  unicode-bidi: plaintext;
+  text-align: start;
 }
 
 /* ── Code blocks — always LTR ─────────────────────────────────────────────── */
 
-/*
- * Pre-formatted code must never be flipped; source code reads left-to-right
- * regardless of the surrounding language.  content.js also sets dir="ltr"
- * directly on these elements but the CSS rule is here as a strong fallback.
- */
 .claude-hebrew-rtl pre,
-.claude-hebrew-rtl code {
+.claude-hebrew-rtl code,
+.claude-hebrew-rtl pre *,
+.claude-hebrew-rtl code * {
   direction: ltr !important;
   text-align: left !important;
   unicode-bidi: embed !important;
@@ -58,13 +56,11 @@
 /* ── RTL/LTR toggle button ────────────────────────────────────────────────── */
 
 .claude-hebrew-toggle {
-  /* Positioning — sits in the top-right corner of the message bubble */
   position: absolute;
   top: 6px;
   right: 6px;
   z-index: 1000;
 
-  /* Appearance */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -80,18 +76,18 @@
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
+  direction: ltr;
 
-  /* Hidden by default; shown on hover */
-  opacity: 0;
+  /* Faintly visible by default so users can find it; brightens on hover. */
+  opacity: 0.35;
   transition: opacity 0.15s ease, background 0.15s ease;
-  pointer-events: none;
 }
 
-/* Reveal the button when hovering over the parent message */
 [data-hebrew-processed]:hover > .claude-hebrew-toggle,
-[data-hebrew-processed]:focus-within > .claude-hebrew-toggle {
+[data-hebrew-processed]:focus-within > .claude-hebrew-toggle,
+.claude-hebrew-toggle:hover,
+.claude-hebrew-toggle:focus {
   opacity: 1;
-  pointer-events: auto;
 }
 
 .claude-hebrew-toggle:hover {
@@ -104,7 +100,6 @@
   background: rgba(220, 220, 220, 0.97);
 }
 
-/* Dark-mode support */
 @media (prefers-color-scheme: dark) {
   .claude-hebrew-toggle {
     background: rgba(40, 40, 40, 0.85);
